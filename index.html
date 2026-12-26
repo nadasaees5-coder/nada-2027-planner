@@ -955,7 +955,7 @@
   <header class="mobile-topbar">
     <div style="display:flex;align-items:center;gap:8px;">
       <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
-      <span class="brand-title" style="font-size:1.05rem;">✨ 2027 Planner</span>
+      <span class="brand-title" id="mobileBrandTitle" style="font-size:1.02rem;">✨ 2027</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button class="icon-btn" id="mobileSyncBtn" title="Phone-Laptop Cloud Sync">☁️</button>
@@ -975,7 +975,7 @@
   <!-- SIDEBAR — OPTIONS RIGHT AT THE TOP -->
   <aside class="sidebar" id="sidebarEl">
     <div class="sb-top-row">
-      <div class="brand-title">✨ 2027</div>
+      <div class="brand-title" id="sbBrandTitle" style="font-size:1.04rem;">✨ 2027</div>
       <div style="display:flex;gap:5px;">
         <button class="icon-btn" id="themeToggleBtn" title="Switch Theme">🌌</button>
         <button class="icon-btn" id="collapseSidebarBtn" title="Close Sidebar (Ctrl+B)">◀</button>
@@ -2727,6 +2727,9 @@
     const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
     const dName = (state.profile && state.profile.displayName) || 'Pilot';
     document.getElementById('todayGreeting').textContent = `${greet}, ${dName} 🌸`;
+    const brandTxt = dName === 'Pilot' ? '✨ 2027' : `🌸 ${dName}'s 2027`;
+    const sbBrand = document.getElementById('sbBrandTitle'); if (sbBrand) sbBrand.textContent = brandTxt;
+    const mbBrand = document.getElementById('mobileBrandTitle'); if (mbBrand) mbBrand.textContent = brandTxt;
     document.getElementById('todayDateSub').textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const k = dateKey();
 
