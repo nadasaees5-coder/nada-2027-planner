@@ -1210,11 +1210,20 @@
             <div class="stack" style="gap:7px;" id="todayHabitsMini"></div>
           </div>
 
-          <!-- Daily Reflection & Deen Note -->
+          <!-- Multi-Entry Gratitude & Quiet Anchor Journal -->
           <div class="card">
-            <div class="card-title"><span>🌿 Quiet Anchor & Gratitude (Today)</span></div>
-            <textarea id="todayNote" rows="3" style="width:100%;resize:vertical;" placeholder="One thing I'm grateful to Allah for today, or one noise I said no to..."></textarea>
-            <div style="font-size:0.73rem;color:var(--ink-muted);margin-top:6px;">Auto-saved per day & searchable with Ctrl+K ✨</div>
+            <div class="card-title">
+              <span>🌿 Gratitude &amp; Quiet Notes</span>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="nav-badge" id="gratCountBadge">0 today</span>
+                <button class="btn btn-xs btn-soft" id="gratViewToggle">📜 All Days</button>
+              </div>
+            </div>
+            <form id="gratForm" class="form-row" style="margin-bottom:10px;">
+              <input type="text" id="todayNote" placeholder="Alhamdulillah for... (press Enter to save & add another!)" required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Save</button>
+            </form>
+            <div class="stack" style="gap:6px;max-height:210px;overflow-y:auto;" id="gratList"></div>
           </div>
 
           <!-- Unlockable Achievement Badges -->
@@ -1254,8 +1263,11 @@
             <option value="income">💰 Financial / Work</option>
           </select>
           <button class="btn btn-soft btn-sm" id="calJumpToday">Today</button>
-          <button class="btn btn-soft btn-sm" id="calJump2027">✨ 2027 Year</button>
-          <button class="btn btn-soft btn-sm" id="calJumpBday">🎂 Jun 6</button>
+          <button class="btn btn-soft btn-sm" id="calJump2027">✨ 2027</button>
+          <button class="btn btn-soft btn-sm" id="calJumpBday">🎂 Key Date</button>
+          <button class="btn btn-sm" id="calExportIcsBtn" title="Export all events as .ics for Google / Apple Calendar">📥 Export GCal</button>
+          <button class="btn btn-sm" id="calImportIcsBtn" title="Import events from a Google Calendar .ics export">📤 Import .ics</button>
+          <input type="file" id="calImportIcsFile" accept=".ics,text/calendar" style="display:none;" />
         </div>
       </div>
 
@@ -2675,6 +2687,13 @@
     if (!state.prayersByDay[k]) state.prayersByDay[k] = {};
     if (!state.moodsByDay) state.moodsByDay = {};
     if (!state.restDays) state.restDays = {};
+    if (!state.gratitudesByDay) state.gratitudesByDay = {};
+    if (!state.gratitudesByDay[k]) state.gratitudesByDay[k] = [];
+    // Migrate legacy single-string note if present
+    if (state.notesByDay && state.notesByDay[k] && !state.gratitudesByDay[k].length) {
+      state.gratitudesByDay[k].push({ id: uid(), text: state.notesByDay[k], time: 'Saved' });
+      delete state.notesByDay[k];
+    }
     if (!state.weeklyReviews) state.weeklyReviews = [];
     if (!state.dopamineMenu) {
       state.dopamineMenu = {
@@ -2886,7 +2905,7 @@
       document.getElementById('kpiBalanceSub').textContent = `${workMins}m build · ${lifeMins}m life`;
     }
 
-    document.getElementById('todayNote').value = state.notesByDay[k] || '';
+    renderGratitudeList();
 
     // Finch-Style Inner Weather Check-In
     const curMood = state.moodsByDay[k] || '';
@@ -2936,7 +2955,9 @@
         <div>✨ Habits: <strong>${hDone} / ${state.habits.length}</strong></div>
         <div>🍅 Tracked Time: <strong>${mins} min</strong></div>
       </div>`;
-    document.getElementById('shutdownNoteInp').value = state.notesByDay[k] || '';
+    const gEntries = (state.gratitudesByDay && state.gratitudesByDay[k]) || [];
+    document.getElementById('shutdownNoteInp').value = '';
+    document.getElementById('shutdownNoteInp').placeholder = gEntries.length ? `Already logged ${gEntries.length} gratitude notes today — add one final closing thought...` : 'Alhamdulillah for...';
     shutdownBackdrop.classList.add('open');
   }
   function closeShutdown() { shutdownBackdrop.classList.remove('open'); }
@@ -2948,7 +2969,10 @@
     ensureTodayData();
     const k = dateKey();
     const note = document.getElementById('shutdownNoteInp').value.trim();
-    if (note) state.notesByDay[k] = note;
+    if (note) {
+      if (!state.gratitudesByDay[k]) state.gratitudesByDay[k] = [];
+      state.gratitudesByDay[k].unshift({ id: uid(), text: note, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    }
     if (document.getElementById('shutdownRollover').checked) {
       const tom = new Date(); tom.setDate(tom.getDate() + 1);
       const tk = dateKey(tom);
@@ -3050,8 +3074,10 @@
     const prayersDone = PRAYERS.filter(p => !!pObj[p.key]).map(p => p.label).join(', ') || 'None checked';
     const sigs = (state.signalsByDay[k] || []).map(s => `- [${s.done ? 'x' : ' '}] ${s.text}`).join('\n');
     const mins = state.sessions.filter(s => s.date === k).reduce((a, b) => a + b.minutes, 0);
-    const note = document.getElementById('shutdownNoteInp').value.trim() || state.notesByDay[k] || '';
-    const md = `---\ntitle: "${k} Daily Log"\ndate: ${k}\nenergy_coins: ${coins}\nmood: ${mood}\nfocus_minutes: ${mins}\ntags: [daily, 2027]\n---\n\n# 🌸 Daily Log — ${k}\n\n## 🎯 Today's 3 Signals\n${sigs}\n\n## 🕌 Prayers & Deen\n- Completed: ${prayersDone}\n\n## ⏱️ Tracked Time & Rest\n- Total Logged: **${mins} min**${state.restDays[k] ? ' *(☁️ Official Be-Nothing Rest Day)*' : ''}\n- Remaining Energy Coins: **${coins}/5**\n\n## 🌿 Gratitude & Reflection\n${note || '- Alhamdulillah for today.'}\n\n---\n\n## 🔗 Neural Connections\n- **Brain Hubs:** [[00_Brain_Hub]] · [[Hub_Timeline_and_2027]]\n- **2027 Anchors:** [[2027_Master_Plan_and_Pinterest_Guide]] · [[Overcommit_Crash_Cycle_Manual]]\n`;
+    const gList = (state.gratitudesByDay && state.gratitudesByDay[k]) || [];
+    const extraNote = document.getElementById('shutdownNoteInp').value.trim();
+    const allGrat = [...gList.map(g => `- (${g.time}) ${g.text}`), ...(extraNote ? [`- ${extraNote}`] : [])].join('\n');
+    const md = `---\ntitle: "${k} Daily Log"\ndate: ${k}\nenergy_coins: ${coins}\nmood: ${mood}\nfocus_minutes: ${mins}\ntags: [daily, 2027]\n---\n\n# 🌸 Daily Log — ${k}\n\n## 🎯 Today's 3 Signals\n${sigs}\n\n## 🕌 Prayers & Deen\n- Completed: ${prayersDone}\n\n## ⏱️ Tracked Time & Rest\n- Total Logged: **${mins} min**${state.restDays[k] ? ' *(☁️ Official Be-Nothing Rest Day)*' : ''}\n- Remaining Energy Coins: **${coins}/5**\n\n## 🌿 Gratitude & Reflection\n${allGrat || '- Alhamdulillah for today.'}\n\n---\n\n## 🔗 Neural Connections\n- **Brain Hubs:** [[00_Brain_Hub]] · [[Hub_Timeline_and_2027]]\n- **2027 Anchors:** [[2027_Master_Plan_and_Pinterest_Guide]] · [[Overcommit_Crash_Cycle_Manual]]\n`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(md).then(() => showToast('Copied! Paste into Obsidian Daily Note 📋✨')).catch(() => fallbackCopy(md));
     } else fallbackCopy(md);
@@ -3071,7 +3097,59 @@
     return activeBig >= 6 || coins <= 1;
   }
 
-  document.getElementById('todayNote').addEventListener('input', (e) => { state.notesByDay[dateKey()] = e.target.value; save(); });
+  // MULTI-ENTRY GRATITUDE JOURNAL (Write as many per day as you want!)
+  let gratShowAllDays = false;
+  function renderGratitudeList() {
+    ensureTodayData();
+    const k = dateKey();
+    const todayArr = state.gratitudesByDay[k] || [];
+    document.getElementById('gratCountBadge').textContent = `${todayArr.length} today`;
+    document.getElementById('gratViewToggle').textContent = gratShowAllDays ? '📅 Today Only' : '📜 All Days';
+    const box = document.getElementById('gratList');
+    let rows = [];
+    if (gratShowAllDays) {
+      Object.keys(state.gratitudesByDay).sort((a, b) => b.localeCompare(a)).forEach(dk => {
+        (state.gratitudesByDay[dk] || []).forEach(g => rows.push({ ...g, date: dk }));
+      });
+    } else {
+      rows = todayArr.map(g => ({ ...g, date: k }));
+    }
+    if (!rows.length) {
+      box.innerHTML = `<div class="empty-note" style="padding:10px;">Write your first gratitude note above — save as many as you want today! 🌿✨</div>`;
+      return;
+    }
+    box.innerHTML = '';
+    rows.slice(0, 40).forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'task-item'; row.style.padding = '7px 10px';
+      row.innerHTML = `
+        <div class="task-body">
+          <div class="task-text" style="font-size:0.83rem;">🌿 ${esc(g.text)}</div>
+          <div class="task-meta"><span>${gratShowAllDays ? g.date + ' · ' : ''}${esc(g.time || '')}</span></div>
+        </div>
+        <button class="btn btn-xs btn-danger">✕</button>`;
+      row.querySelector('.btn-danger').onclick = () => {
+        state.gratitudesByDay[g.date] = (state.gratitudesByDay[g.date] || []).filter(x => x.id !== g.id);
+        save(); renderGratitudeList();
+      };
+      box.appendChild(row);
+    });
+  }
+  document.getElementById('gratViewToggle').onclick = () => { gratShowAllDays = !gratShowAllDays; renderGratitudeList(); };
+  document.getElementById('gratForm').addEventListener('submit', (e) => {
+    e.preventDefault(); ensureTodayData();
+    const inp = document.getElementById('todayNote');
+    const txt = inp.value.trim(); if (!txt) return;
+    const k = dateKey();
+    state.gratitudesByDay[k].unshift({
+      id: uid(), text: txt,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    inp.value = '';
+    addXP(10, 'Gratitude saved 🌿✨', e);
+    save(); renderGratitudeList(); renderXP();
+  });
+
   document.getElementById('resetCoinsBtn').onclick = () => { state.coinsByDay[dateKey()] = 5; save(); renderToday(); showToast('5 Energy Coins refilled 🪙'); };
   document.getElementById('quickTaskForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -3365,6 +3443,7 @@
             <div class="form-row" style="gap:5px;margin-top:7px;">
               <button class="btn btn-xs btn-soft" data-pomo>🍅 Put in Pomodoro</button>
               ${!inTasks ? `<button class="btn btn-xs" data-totask>→ Add to Tasks</button>` : ''}
+              <button class="btn btn-xs" data-gcal title="Open & save in Google Calendar">📆 GCal</button>
               <button class="btn btn-xs btn-danger" data-del>✕</button>
             </div>
           </div>`;
@@ -3382,6 +3461,7 @@
         row.querySelector('[data-pomo]').onclick = () => launchPomoForItem({ type: 'event', id: ev.id, title: ev.title, cat: ev.cat }, 'pomo25', true);
         const tt = row.querySelector('[data-totask]');
         if (tt) tt.onclick = () => sendEventToTasks(ev.id);
+        row.querySelector('[data-gcal]').onclick = () => openInGoogleCalendar(ev);
         row.querySelector('[data-del]').onclick = () => { state.events = state.events.filter(x => x.id !== ev.id); save(); renderAll(); };
         box.appendChild(row);
       });
@@ -3506,6 +3586,79 @@
     };
   });
   document.getElementById('evClearTime').onclick = () => { document.getElementById('evTime').value = ''; document.getElementById('evEndTime').value = ''; };
+  // GOOGLE CALENDAR SYNC HELPERS (1-Click GCal Link + .ics Export & Import)
+  function fmtIcsStamp(dateStr, timeStr) {
+    const d = dateStr.replace(/-/g, '');
+    if (!timeStr) return d;
+    const t = timeStr.replace(/:/g, '').padEnd(4, '0') + '00';
+    return `${d}T${t}`;
+  }
+  function openInGoogleCalendar(ev) {
+    let datesParam = '';
+    if (ev.time) {
+      const startS = fmtIcsStamp(ev.date, ev.time);
+      const endS = fmtIcsStamp(ev.date, ev.endTime || minsToStr(toMins(ev.time) + 60));
+      datesParam = `${startS}/${endS}`;
+    } else {
+      const d1 = ev.date.replace(/-/g, '');
+      const nextD = parseKey(ev.date); nextD.setDate(nextD.getDate() + 1);
+      datesParam = `${d1}/${dateKey(nextD).replace(/-/g, '')}`;
+    }
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&dates=${encodeURIComponent(datesParam)}&details=${encodeURIComponent('Synced from my 2027 Planner')}`;
+    window.open(url, '_blank', 'noopener');
+  }
+  document.getElementById('calExportIcsBtn').onclick = () => {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My 2027 Planner//EN'];
+    state.events.forEach(ev => {
+      lines.push('BEGIN:VEVENT');
+      lines.push(`UID:${ev.id}@planner2027`);
+      if (ev.time) {
+        lines.push(`DTSTART:${fmtIcsStamp(ev.date, ev.time)}`);
+        lines.push(`DTEND:${fmtIcsStamp(ev.date, ev.endTime || minsToStr(toMins(ev.time) + 60))}`);
+      } else {
+        const nextD = parseKey(ev.date); nextD.setDate(nextD.getDate() + 1);
+        lines.push(`DTSTART;VALUE=DATE:${ev.date.replace(/-/g, '')}`);
+        lines.push(`DTEND;VALUE=DATE:${dateKey(nextD).replace(/-/g, '')}`);
+      }
+      lines.push(`SUMMARY:${(ev.title || '').replace(/[\r\n]/g, ' ')}`);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+    a.download = `My_2027_Google_Calendar_${dateKey()}.ics`;
+    a.click();
+    showToast('📥 .ics exported! Import in Google Calendar Settings → Import.');
+  };
+  document.getElementById('calImportIcsBtn').onclick = () => document.getElementById('calImportIcsFile').click();
+  document.getElementById('calImportIcsFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const txt = String(ev.target.result || '').replace(/\r\n[ \t]/g, '');
+      const blocks = txt.split('BEGIN:VEVENT').slice(1);
+      let added = 0;
+      blocks.forEach(b => {
+        const sumM = b.match(/SUMMARY[^:]*:([^\r\n]+)/i);
+        const dtS = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/i);
+        const dtE = b.match(/DTEND[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/i);
+        if (!sumM || !dtS) return;
+        const title = sumM[1].replace(/\\,/g, ',').replace(/\\n/g, ' ').trim();
+        const date = `${dtS[1]}-${dtS[2]}-${dtS[3]}`;
+        const time = dtS[4] ? `${dtS[4]}:${dtS[5]}` : '';
+        const endTime = (dtE && dtE[4]) ? `${dtE[4]}:${dtE[5]}` : (time ? minsToStr(toMins(time) + 60) : '');
+        const exists = state.events.some(x => x.title === title && x.date === date && x.time === time);
+        if (!exists && title) {
+          state.events.push({ id: uid(), title, date, time, endTime, cat: 'study', early: false, done: false });
+          added++;
+        }
+      });
+      save(); renderAll();
+      showToast(added ? `📤 Imported ${added} events from Google Calendar! ✨` : 'No new events found in .ics file');
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
   document.getElementById('addEventForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const titleInp = document.getElementById('evTitle');
@@ -3607,8 +3760,10 @@
       });
     }
     if (searchScope === 'all' || searchScope === 'notes') {
-      Object.entries(state.notesByDay || {}).forEach(([dk, txt]) => {
-        if (txt && (match(txt) || match(dk))) hits.push({ icon: '🌿', title: txt.slice(0, 90), meta: `Daily Note · ${dk}`, badge: 'Note', go: () => switchView('today') });
+      Object.entries(state.gratitudesByDay || {}).forEach(([dk, arr]) => {
+        (arr || []).forEach(g => {
+          if (g.text && (match(g.text) || match(dk))) hits.push({ icon: '🌿', title: g.text.slice(0, 90), meta: `Gratitude Note · ${dk} · ${g.time || ''}`, badge: 'Note', go: () => switchView('today') });
+        });
       });
     }
     const box = document.getElementById('globalSearchResults');
