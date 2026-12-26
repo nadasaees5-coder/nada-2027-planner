@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#080d1a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Nada 2027" />
+<meta name="apple-mobile-web-app-title" content="2027 Planner" />
 <link rel="manifest" href="manifest.json" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23120910%22/><text y=%22.88em%22 x=%2210%22 font-size=%2276%22>🎈</text></svg>" />
-<title>🌸 Nada's 2027 Planner — Flight Deck & Dark Rose Edition</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23080d1a%22/><text y=%22.88em%22 x=%2210%22 font-size=%2276%22>🔒</text></svg>" />
+<title>Private 2027 Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -861,6 +861,25 @@
   }
   [data-theme="night"] .mobile-fab { color: #161006; }
 
+  /* FULL-SCREEN ACCOUNT SIGN-IN LOCK GATE */
+  .auth-gate {
+    position: fixed; inset: 0; z-index: 3000;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(242, 192, 87, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(242, 75, 139, 0.18) 0%, transparent 45%),
+      #080d1a;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-gate.locked { display: flex; }
+  .auth-card {
+    width: 100%; max-width: 440px; background: rgba(18, 27, 50, 0.96);
+    border: 1.5px solid #3d5691; border-radius: 24px; padding: 28px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); color: #eef4ff;
+  }
+  body.app-locked .app-shell,
+  body.app-locked .mobile-bottom-nav,
+  body.app-locked .mobile-fab { display: none !important; }
+
   .mobile-drawer-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(6, 4, 12, 0.65);
     backdrop-filter: blur(4px); z-index: 140;
@@ -904,6 +923,31 @@
 </head>
 <body>
 
+<!-- STRICT ACCOUNT SIGN-IN LOCK SCREEN (Required on Hosted Web App) -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="font-size:2.4rem;margin-bottom:6px;">🔒</div>
+      <h1 style="font-size:1.55rem;color:#ffd984;margin-bottom:4px;">Private 2027 Planner</h1>
+      <p style="font-size:0.84rem;color:#a9badb;">Account-protected workspace. Sign in with your authorized GitHub account to unlock and sync your private data.</p>
+    </div>
+    <form id="authGateForm" class="stack" style="gap:11px;">
+      <div>
+        <div style="font-size:0.76rem;font-weight:700;color:#a9badb;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">
+          <span>GitHub Access Token (<code>repo</code> scope)</span>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&description=Private+2027+Planner" target="_blank" rel="noopener" style="color:#ffd984;font-weight:700;text-decoration:underline;">Create Token ↗</a>
+        </div>
+        <input type="password" id="gateTokenInput" style="width:100%;" placeholder="ghp_..." autocomplete="off" required />
+      </div>
+      <div id="gateErrorMsg" style="display:none;font-size:0.8rem;color:#ff8aa0;font-weight:700;background:rgba(255,90,120,0.12);border:1px solid rgba(255,90,120,0.35);padding:8px 10px;border-radius:10px;"></div>
+      <button type="submit" class="btn btn-primary" id="gateSubmitBtn" style="width:100%;padding:11px;">🔓 Sign In &amp; Unlock Workspace</button>
+    </form>
+    <p style="font-size:0.73rem;color:#6e82ab;text-align:center;margin-top:14px;">
+      Your data is stored exclusively inside a <strong>Private GitHub Repository</strong> (404 to everyone else).
+    </p>
+  </div>
+</div>
+
 <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
 
 <div class="app-shell" id="appShell">
@@ -911,7 +955,7 @@
   <header class="mobile-topbar">
     <div style="display:flex;align-items:center;gap:8px;">
       <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
-      <span class="brand-title" style="font-size:1.05rem;">🌸 Nada 2027</span>
+      <span class="brand-title" style="font-size:1.05rem;">✨ 2027 Planner</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button class="icon-btn" id="mobileSyncBtn" title="Phone-Laptop Cloud Sync">☁️</button>
@@ -931,7 +975,7 @@
   <!-- SIDEBAR — OPTIONS RIGHT AT THE TOP -->
   <aside class="sidebar" id="sidebarEl">
     <div class="sb-top-row">
-      <div class="brand-title">🌸 Nada 2027</div>
+      <div class="brand-title">✨ 2027 Planner</div>
       <div style="display:flex;gap:5px;">
         <button class="icon-btn" id="calmToggleSbBtn" title="Toggle Calm Busy-Week Mode">🪶</button>
         <button class="icon-btn" id="themeToggleBtn" title="Switch Theme">🌌</button>
@@ -969,11 +1013,11 @@
       </div>
 
       <div class="countdown-strip">
-        <div class="top"><span>🎈 Turning 21 (Jun 6)</span><span>Aswan ✨</span></div>
+        <div class="top"><span id="sbCdTitle">✨ 2027 Milestone</span><span id="sbCdSub"></span></div>
         <div class="days" id="sbDaysTo21">— days</div>
       </div>
 
-      <button class="btn btn-soft btn-sm" style="width:100%;" id="syncBtnSb">☁️ Cloud Sync: Setup</button>
+      <button class="btn btn-soft btn-sm" style="width:100%;" id="syncBtnSb">🔒 Account Sync</button>
 
       <div class="sidebar-footer">
         <button class="btn btn-xs" style="flex:1" id="btnExport">💾 Backup</button>
@@ -990,7 +1034,7 @@
     <section id="view-today" class="view active">
       <div class="page-header">
         <div>
-          <h1 id="todayGreeting">Good morning, Nada 🌸</h1>
+          <h1 id="todayGreeting">Welcome back ✨</h1>
           <div class="subtitle" id="todayDateSub">Loading date...</div>
         </div>
         <div class="form-row">
@@ -1669,20 +1713,19 @@
           <div class="stack" style="gap:7px;margin-top:12px;max-height:190px;overflow-y:auto;" id="weeklyReviewList"></div>
         </div>
 
-        <!-- LETTER FROM TIRED NADA (ANTI-OVERCOMMIT ANCHOR) -->
+        <!-- LETTER BEFORE SAYING YES (ANTI-OVERCOMMIT ANCHOR) -->
         <div class="card" style="background:linear-gradient(145deg, var(--pink-soft), var(--card-tint));">
           <div class="card-title">
             <span>💌 Read Before Saying YES to Anything New</span>
             <span class="cat-pill cat-study">3-Day Rule</span>
           </div>
           <div style="font-size:0.86rem;color:var(--ink);line-height:1.65;" class="stack">
-            <p><strong>Hey Excited Nada,</strong></p>
-            <p>Right now your brain is buzzing with dopamine and telling you: <em>"I can easily handle this extra club, shift, or side quest on top of Nile University."</em></p>
-            <p>Remember December. Remember what 120% sprints do to your body, your sleep, your bloodwork, and your joy. <strong>A strategy that saves your life in a war becomes a prison when the war is over.</strong></p>
+            <p><strong>Pause before committing while excited.</strong></p>
+            <p>High dopamine makes your brain overestimate free time. Remember what 120% sprints do to your body, sleep, health, and peace. <strong>A strategy that saves you in a storm becomes a cage when the storm ends.</strong></p>
             <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px;color:var(--ink-soft);">
-              <li>🛑 <strong>Wait 72 hours</strong> — drop it in the 3-Day Parking Lot first.</li>
+              <li>🛑 <strong>Wait 72 hours</strong> — drop any new commitment in the 3-Day Parking Lot first.</li>
               <li>🪙 <strong>Check your 5 Coins</strong> — what are you cutting to make room?</li>
-              <li>🎈 <strong>The 2027 Filter:</strong> Does this bring me closer to <em>Deen, Family, Aswan, First Flight, Semester Abroad, and Light Self-Sufficiency</em>? If not — say <strong>no</strong> fiercely and cleanly.</li>
+              <li>✨ <strong>Signal Filter:</strong> Does this truly serve your 2027 priorities? If not — say <strong>no</strong> fiercely and cleanly.</li>
             </ul>
             <button class="btn btn-soft" onclick="switchView('tasks')">🛑 Open 3-Day Parking Lot →</button>
           </div>
@@ -1695,10 +1738,10 @@
       <!-- Editorial Hero -->
       <div class="vision-hero">
         <div>
-          <span class="cat-pill cat-study">🧭 2027 Spirit Duo · Ryusui Nanami × Count Caproni</span>
-          <h1 style="margin-top:8px;">🎈 2027 Vision Board & Flight Plan</h1>
-          <blockquote>"Desire boldly like Ryusui. Build with soul like Caproni. Stay grounded in Deen, family & light peace."</blockquote>
-          <div style="font-size:0.84rem;color:var(--ink-soft);">Turning <strong>21 on June 6, 2027</strong> · Aswan Sunrise Balloon · First Flying Plane · NU Semester Abroad · Light Self-Sufficiency</div>
+          <span class="cat-pill cat-study" id="visionHeroTag">🧭 2027 Vision & Flight Plan</span>
+          <h1 style="margin-top:8px;">🎈 2027 Vision Board & Milestones</h1>
+          <blockquote id="visionHeroQuote">"Stay light, focused, and fierce with signal over noise."</blockquote>
+          <div style="font-size:0.84rem;color:var(--ink-soft);" id="visionHeroSub">Your private 2027 roadmap &amp; curated moodboard.</div>
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <svg width="104" height="104" viewBox="0 0 104 104" id="visionProgressRing"></svg>
@@ -1726,7 +1769,7 @@
 
         <div class="vision-zone-tabs" id="visionZoneTabs">
           <button class="vz-tab active" data-vzone="all">✨ All Zones</button>
-          <button class="vz-tab" data-vzone="aswan">🎈 Aswan & Turning 21</button>
+          <button class="vz-tab" data-vzone="aswan">🎈 Travel & Joy</button>
           <button class="vz-tab" data-vzone="flight">✈️ Flight & Semester Abroad</button>
           <button class="vz-tab" data-vzone="deen">🕌 Deen, Family & Peace</button>
           <button class="vz-tab" data-vzone="wealth">💰 Light Self-Sufficiency</button>
@@ -1849,44 +1892,38 @@
   </div>
 </div>
 
-<!-- PRIVATE GITHUB GIST CLOUD SYNC MODAL (Phone <-> Laptop) -->
+<!-- PRIVATE GITHUB REPO ACCOUNT & SYNC MODAL -->
 <div class="search-backdrop" id="syncBackdrop">
   <div class="search-modal" style="max-width:520px;">
     <div class="search-head">
-      <span style="font-size:1.2rem;">☁️</span>
-      <strong style="flex:1;font-size:1.02rem;color:var(--pink-deep);">Phone ↔ Laptop Live Cloud Sync</strong>
+      <span style="font-size:1.2rem;">🔒</span>
+      <strong style="flex:1;font-size:1.02rem;color:var(--pink-deep);">Private Account &amp; Phone ↔ Laptop Sync</strong>
       <button class="btn btn-xs" id="closeSyncBtn">✕</button>
     </div>
     <div style="padding:18px;" class="stack">
       <div style="font-size:0.83rem;color:var(--ink-soft);line-height:1.55;">
-        Syncs all your Calendar slots, Tasks, Prayers, Habits, Finance Jars &amp; XP privately via your own <strong>Secret GitHub Gist</strong>. Your token stays <strong>only inside your own browser</strong>.
+        Protected by your GitHub account (<code>nadasaees5-coder</code>). All live data &amp; artworks sync strictly inside your <strong>Private GitHub Repository</strong> (404 to everyone else).
       </div>
       <div class="card" style="padding:11px 13px;background:var(--card-tint);font-size:0.81rem;" id="syncStatusPanel">
-        Status: <strong>Not connected yet</strong>
+        Status: <strong>Not signed in</strong>
       </div>
-      <div class="stack" style="gap:9px;">
-        <div>
-          <div style="font-size:0.76rem;font-weight:700;color:var(--ink-soft);margin-bottom:4px;">1. Secret Gist ID</div>
-          <input type="text" id="syncGistInput" style="width:100%;" placeholder="Paste your private Gist ID" autocomplete="off" />
+      <div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--ink-soft);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
+          <span>GitHub Account Token (<code>repo</code> scope)</span>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&description=Private+2027+Planner" target="_blank" rel="noopener" style="color:var(--pink-deep);font-weight:700;text-decoration:underline;">Create Token (10s) ↗</a>
         </div>
-        <div>
-          <div style="font-size:0.76rem;font-weight:700;color:var(--ink-soft);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
-            <span>2. GitHub Token (only <code>gist</code> checkbox!)</span>
-            <a href="https://github.com/settings/tokens/new?scopes=gist&description=Nada+2027+Planner+Sync" target="_blank" rel="noopener" style="color:var(--pink-deep);font-weight:700;text-decoration:underline;">Create Token (10s) ↗</a>
-          </div>
-          <input type="password" id="syncTokenInput" style="width:100%;" placeholder="ghp_..." autocomplete="off" />
-        </div>
+        <input type="password" id="syncTokenInput" style="width:100%;" placeholder="ghp_..." autocomplete="off" />
       </div>
       <div class="form-row">
-        <button class="btn btn-primary" style="flex:1;" id="syncConnectBtn">☁️ Connect &amp; Sync Now</button>
+        <button class="btn btn-primary" style="flex:1;" id="syncConnectBtn">🔓 Sign In &amp; Sync Now</button>
         <button class="btn btn-soft" id="syncNowBtn" style="display:none;">🔄 Sync Now</button>
       </div>
       <div class="form-row" id="syncConnectedActions" style="display:none;">
-        <button class="btn btn-soft" style="flex:1;" id="copyPhoneLinkBtn">📱 Copy 1-Tap Phone Setup Link</button>
-        <button class="btn btn-xs btn-danger" id="syncDisconnectBtn">Disconnect</button>
+        <button class="btn btn-soft" style="flex:1;" id="copyPhoneLinkBtn">📱 Copy 1-Tap Phone Sign-In Link</button>
+        <button class="btn btn-xs btn-danger" id="syncDisconnectBtn">🚪 Sign Out &amp; Lock</button>
       </div>
       <div style="font-size:0.73rem;color:var(--ink-muted);">
-        💡 Tip: Connect on laptop first → tap <strong>📱 Copy 1-Tap Phone Setup Link</strong> → send to your own Saved Messages/WhatsApp → open on your phone &amp; tap <strong>Add to Home Screen</strong>!
+        💡 Sign in once on laptop → tap <strong>📱 Copy 1-Tap Phone Sign-In Link</strong> → send privately to your phone → open &amp; tap <strong>Add to Home Screen</strong>!
       </div>
     </div>
   </div>
@@ -1949,7 +1986,7 @@
   ];
 
   const ZONE_LABELS = {
-    aswan: '🎈 Aswan & Turning 21',
+    aswan: '🎈 Travel & Joy',
     flight: '✈️ Flight & Abroad',
     deen: '🕌 Deen & Peace',
     wealth: '💰 Self-Sufficiency'
@@ -2061,95 +2098,48 @@
   function defaultState() {
     const today = dateKey();
     return {
+      updatedAt: 0,
+      profile: {
+        displayName: 'Pilot',
+        countdownTitle: '🎯 2027 Milestone',
+        countdownSub: '✨',
+        countdownDate: '2027-06-06',
+        heroTag: '🧭 2027 Flight Plan',
+        heroQuote: '"Stay light, focused, and fierce with signal over noise."',
+        heroSub: 'Sign in with your account to load your private 2027 workspace.'
+      },
       xp: 0,
       signalsByDay: {
         [today]: [
-          { id: uid(), text: 'Pick 1 gentle priority & start 3 days early', done: false },
-          { id: uid(), text: '25-min solo coding or aerodynamics exploration', done: false },
-          { id: uid(), text: 'Guilt-free rest, Deen & quality time with family', done: false }
+          { id: uid(), text: 'Signal #1 (Start 3 days early)', done: false },
+          { id: uid(), text: 'Signal #2 (Deep focus block)', done: false },
+          { id: uid(), text: 'Signal #3 (Health, rest & loved ones)', done: false }
         ]
       },
       coinsByDay: { [today]: 5 },
       prayersByDay: { [today]: {} },
       moodsByDay: {},
+      restDays: {},
       notesByDay: {},
       weeklyReviews: [],
       dopamineMenu: {
-        appetizers: ['Cold water + 3m splits/hip stretch', 'Step to balcony & feel the wind (Ryusui check)', 'Play 1 favorite upbeat song', '2m quiet dhikr & slow exhale'],
-        entrees: ['Fold/trim a foamboard glider wing ✈️', '45m gym strength workout 💪', 'Cook a light Mediterranean meal 🥗', 'Tea & real laughter with family ☕'],
-        sides: ['Soft rain audio while reading Leishman', 'Aerospace/tech podcast while tidying desk'],
-        specials: ['Guilt-free movie + chips "Be Nothing" night 🎬', 'Plan Aswan & sunrise hot air balloon 🎈']
+        appetizers: ['Cold water + 3m stretch', 'Fresh air break', 'Play 1 favorite song'],
+        entrees: ['45m workout', 'Cook a nourishing meal', 'Quality time with family'],
+        sides: ['Soft rain audio while reading'],
+        specials: ['Guilt-free movie night']
       },
       finance: { aswanGoal: 12000, transactions: [] },
-      tasks: [
-        { id: uid(), text: 'Email international@nu.edu.eg in Spring about EAS exchange calls', cat: 'study', quad: 'q2', done: false, createdAt: Date.now() },
-        { id: uid(), text: 'Buy 5mm foamboard + cutter for Free-Flight Glider #1 (~100 EGP)', cat: 'research', quad: 'q2', done: false, createdAt: Date.now() },
-        { id: uid(), text: 'Plan a cozy family outing or dinner this week', cat: 'family', quad: 'q2', done: false, createdAt: Date.now() },
-        { id: uid(), text: 'Watch a good movie / guilt-free "be nothing" evening', cat: 'fun', quad: 'q1', done: false, createdAt: Date.now() },
-        { id: uid(), text: 'Start 3x/week gym + lipid-friendly grocery list', cat: 'health', quad: 'q2', done: false, createdAt: Date.now() },
-        { id: uid(), text: 'Any shiny new club or side quest? Park it here for 3 days first!', cat: 'study', quad: 'wait', done: false, createdAt: Date.now() }
-      ],
-      events: [
-        { id: uid(), title: '🎂 Turning 21! Birthday & Aswan Balloon Deadline', date: '2027-06-06', time: '06:00', endTime: '08:00', cat: 'fun', early: true, done: false },
-        { id: uid(), title: '🎈 Ideal Aswan + Luxor Hot Air Balloon Window Starts', date: '2027-01-20', time: '07:00', endTime: '09:00', cat: 'fun', early: true, done: false },
-        { id: uid(), title: '🌍 Email NU International Affairs (EAS Exchange Calls)', date: '2027-04-05', time: '11:00', endTime: '12:00', cat: 'study', early: true, done: false },
-        { id: uid(), title: '📝 Big Vacation IELTS / TOEFL Mock Diagnostic', date: '2027-07-05', time: '10:00', endTime: '12:00', cat: 'study', early: true, done: false },
-        { id: uid(), title: '🩸 Follow-Up Lipid Bloodwork Check-In', date: '2027-08-01', time: '09:00', endTime: '10:00', cat: 'health', early: true, done: false }
-      ],
+      tasks: [],
+      events: [],
       sessions: [],
       habits: [
-        { id: uid(), emoji: '🕌', name: 'Daily Prayers & Quiet Deen', cat: 'deen', checks: {} },
-        { id: uid(), emoji: '💪', name: 'Gym / Movement / Splits', cat: 'health', checks: {} },
-        { id: uid(), emoji: '🥗', name: 'Lipid-Friendly Nourishing Meals', cat: 'health', checks: {} },
-        { id: uid(), emoji: '💻', name: '25m Solo Blank-Screen Coding', cat: 'study', checks: {} },
-        { id: uid(), emoji: '✈️', name: 'Aerodynamics / Builder Tinkering', cat: 'research', checks: {} },
-        { id: uid(), emoji: '🌸', name: 'Real Rest & Family / Fun Time', cat: 'fun', checks: {} },
-        { id: uid(), emoji: '⏰', name: '3-Day-Early Start (No Midnight Panic)', cat: 'study', checks: {} }
+        { id: uid(), emoji: '🕌', name: 'Daily Prayers & Quiet Time', cat: 'deen', checks: {} },
+        { id: uid(), emoji: '💪', name: 'Movement & Health', cat: 'health', checks: {} },
+        { id: uid(), emoji: '📚', name: 'Focused Study', cat: 'study', checks: {} },
+        { id: uid(), emoji: '🌸', name: 'Real Rest & Family', cat: 'fun', checks: {} }
       ],
-      goals: [
-        {
-          id: uid(), title: '🎈 Aswan & Sunrise Hot Air Balloon', deadline: 'Before June 6, 2027',
-          steps: [
-            { id: uid(), text: 'Open Aswan & Balloon savings jar', done: false },
-            { id: uid(), text: 'Pick Jan–Mar 2027 weather window & companions', done: false },
-            { id: uid(), text: 'Book trip & sunrise balloon basket', done: false },
-            { id: uid(), text: 'Fly above the golden Nile before turning 21!', done: false }
-          ]
-        },
-        {
-          id: uid(), title: '🌍 NU Semester Abroad (GPA + Summer IELTS/TOEFL)', deadline: 'Summer 2027 → Sem 3/4',
-          steps: [
-            { id: uid(), text: 'Protect Spring 2027 GPA (target 3.2–3.5+)', done: false },
-            { id: uid(), text: 'Email international@nu.edu.eg for active EAS partners', done: false },
-            { id: uid(), text: 'Sit IELTS (7.0+) or TOEFL iBT (5.0+) in Big Vacation (valid 2 yrs → 2029!)', done: false },
-            { id: uid(), text: 'Submit exchange / Erasmus+ application in Sem 3 or 4', done: false }
-          ]
-        },
-        {
-          id: uid(), title: '✈️ Build & Fly My First Plane (FF → RC)', deadline: 'Q1–Q2 2027',
-          steps: [
-            { id: uid(), text: 'Build 75cm Free-Flight foamboard glider (~100 EGP)', done: false },
-            { id: uid(), text: 'Trim CG, decalage & dihedral for straight 25m glides', done: false },
-            { id: uid(), text: 'Compare real glide with XFLR5 simulation', done: false },
-            { id: uid(), text: 'Graduate to powered RC flight test!', done: false }
-          ]
-        },
-        {
-          id: uid(), title: '💰 Light Self-Sufficiency & Physical Armor', deadline: 'All of 2027 (75% Pace)',
-          steps: [
-            { id: uid(), text: 'Launch 1 light income stream (max 10–15 hrs/wk, zero burnout)', done: false },
-            { id: uid(), text: 'Split income: Aswan Joy / Freedom Cushion / Daily Independence', done: false },
-            { id: uid(), text: 'Steady 3x/wk gym + lipid-friendly rhythm + Q3 bloodwork', done: false },
-            { id: uid(), text: 'Honor guilt-free "be nothing" rest days every month', done: false }
-          ]
-        }
-      ],
-      visionCards: [
-        { id: uid(), img: 'vision_board_assets/ai/desert_dawn_watercolor_ink.jpg', title: '🎈 Aswan & Luxor Dawn', sub: 'Inside a hot air balloon before turning 21 (June 6, 2027)', zone: 'aswan', builtin: true },
-        { id: uid(), img: 'vision_board_assets/ai/ghibli_sky_golden_nile.jpg', title: '✈️ Ryusui × Caproni Skies', sub: 'Build real wings, feel the wind, fly lightly', zone: 'flight', builtin: true },
-        { id: uid(), img: 'vision_board_assets/ai/golden_hour_oasis.jpg', title: '🕌 Deen, Family & Peace', sub: 'Strong, kind, fierce with signal vs. noise', zone: 'deen', builtin: true },
-        { id: uid(), img: 'vision_board_assets/ai/midnight_blueprint_starlight.jpg', title: '📐 Engineering & Semester Abroad', sub: 'GPA + Summer IELTS/TOEFL → Global Campus & Light Wealth', zone: 'wealth', builtin: true }
-      ]
+      goals: [],
+      visionCards: []
     };
   }
 
@@ -2162,28 +2152,52 @@
   }
   if (typeof state.updatedAt !== 'number') state.updatedAt = 0;
 
-  // PRIVATE GITHUB GIST CLOUD SYNC (Phone <-> Laptop Real-Time Sync)
-  const SYNC_CFG_KEY = 'nada_2027_gist_sync_cfg_v1';
-  const GIST_FILE = 'nada-2027-planner-data.json';
-  const HOSTED_URL = 'https://nadasaees5-coder.github.io/nada-2027-planner/';
-  let syncCfg = null;
+  // STRICT ACCOUNT-GATED PRIVATE REPO CLOUD SYNC (Phone <-> Laptop)
+  const ALLOWED_OWNER = 'nadasaees5-coder';
+  const PRIVATE_REPO = 'nada-2027-private-data';
+  const DATA_FILE = 'data.json';
+  const SYNC_CFG_KEY = 'nada_2027_private_repo_auth_v2';
+  const HOSTED_URL = `https://${ALLOWED_OWNER}.github.io/nada-2027-planner/`;
+  const IS_HOSTED = location.protocol.startsWith('http');
+
+  let authToken = localStorage.getItem(SYNC_CFG_KEY) || '';
+  let remoteSha = null;
   let syncPushTimer = null;
   let syncInFlight = false;
   let lastPullAt = 0;
-  try {
-    const rawCfg = localStorage.getItem(SYNC_CFG_KEY);
-    if (rawCfg) syncCfg = JSON.parse(rawCfg);
-  } catch {}
+  const privateImgCache = {};
+
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function lockApp() {
+    document.body.classList.add('app-locked');
+    document.getElementById('authGate').classList.add('locked');
+  }
+  function unlockApp() {
+    document.body.classList.remove('app-locked');
+    document.getElementById('authGate').classList.remove('locked');
+  }
 
   function setSyncBadge(status, detail) {
     const sb = document.getElementById('syncBtnSb');
     const mb = document.getElementById('mobileSyncBtn');
     const panel = document.getElementById('syncStatusPanel');
     const map = {
-      off:     { sb: '☁️ Cloud Sync: Setup', mb: '☁️', txt: 'Not connected yet — connect once to sync Laptop & Phone!' },
-      syncing: { sb: '🔄 Syncing...',       mb: '🔄', txt: detail || 'Syncing with your private GitHub Gist...' },
-      ok:      { sb: '☁️ Synced ✓',         mb: '✅', txt: detail || `Synced cleanly at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` },
-      err:     { sb: '⚠️ Sync Offline',     mb: '⚠️', txt: detail || 'Offline or token issue — saved locally, will retry automatically.' }
+      off:     { sb: '🔒 Sign In to Sync', mb: '🔒', txt: 'Not signed in — sign in with your GitHub account to sync Phone & Laptop.' },
+      syncing: { sb: '🔄 Syncing...',      mb: '🔄', txt: detail || 'Syncing with your Private GitHub Repo...' },
+      ok:      { sb: '🔒 Private Sync ✓',  mb: '✅', txt: detail || `Signed in as ${ALLOWED_OWNER} · Synced at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` },
+      err:     { sb: '⚠️ Sync Offline',    mb: '⚠️', txt: detail || 'Offline or token issue — local edits safe, will retry automatically.' }
     };
     const m = map[status] || map.off;
     if (sb) sb.textContent = m.sb;
@@ -2191,82 +2205,118 @@
     if (panel) panel.innerHTML = `Status: <strong>${esc(m.txt)}</strong>`;
   }
 
-  async function pushToGist(silent = true) {
-    if (!syncCfg || !syncCfg.gistId || !syncCfg.token || syncInFlight) return;
-    syncInFlight = true;
-    setSyncBadge('syncing', 'Saving changes to cloud...');
+  async function verifyAccountToken(token) {
+    const res = await fetch('https://api.github.com/user', {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!res.ok) throw new Error('Invalid or expired GitHub token');
+    const user = await res.json();
+    if (!user.login || user.login.toLowerCase() !== ALLOWED_OWNER.toLowerCase()) {
+      throw new Error(`Access denied: signed in as "${user.login}", expected "${ALLOWED_OWNER}".`);
+    }
+    return user.login;
+  }
+
+  async function resolvePrivateAsset(privateRef) {
+    const cleanPath = privateRef.replace(/^private:/, '');
+    if (privateImgCache[cleanPath]) return privateImgCache[cleanPath];
+    if (!authToken) {
+      if (!IS_HOSTED) return 'vision_board_assets/ai/' + cleanPath.split('/').pop();
+      return '';
+    }
     try {
-      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${syncCfg.token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          files: { [GIST_FILE]: { content: JSON.stringify(state) } }
-        })
+      const res = await fetch(`https://api.github.com/repos/${ALLOWED_OWNER}/${PRIVATE_REPO}/contents/${cleanPath}`, {
+        headers: { 'Authorization': `Bearer ${authToken}`, 'Accept': 'application/vnd.github.raw' }
       });
+      if (!res.ok) return '';
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      privateImgCache[cleanPath] = url;
+      return url;
+    } catch { return ''; }
+  }
+
+  async function pushToPrivateRepo(silent = true, retry = true) {
+    if (!authToken || syncInFlight) return;
+    syncInFlight = true;
+    setSyncBadge('syncing', 'Saving to Private Repo...');
+    try {
+      if (!remoteSha) {
+        const meta = await fetch(`https://api.github.com/repos/${ALLOWED_OWNER}/${PRIVATE_REPO}/contents/${DATA_FILE}?t=${Date.now()}`, {
+          headers: { 'Authorization': `Bearer ${authToken}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (meta.ok) { const j = await meta.json(); remoteSha = j.sha; }
+      }
+      const body = { message: `Sync ${dateKey()}`, content: utf8ToB64(JSON.stringify(state)), branch: 'main' };
+      if (remoteSha) body.sha = remoteSha;
+      const res = await fetch(`https://api.github.com/repos/${ALLOWED_OWNER}/${PRIVATE_REPO}/contents/${DATA_FILE}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${authToken}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 && retry) {
+        remoteSha = null; syncInFlight = false;
+        return pushToPrivateRepo(silent, false);
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const out = await res.json();
+      if (out.content && out.content.sha) remoteSha = out.content.sha;
       setSyncBadge('ok');
-      if (!silent) showToast('☁️ Cloud Synced! Your phone & laptop match.');
+      if (!silent) showToast('🔒 Privately Synced! Phone & Laptop match.');
     } catch (err) {
-      setSyncBadge('err', `Sync paused (${err.message}). Local changes are safe.`);
-      if (!silent) showToast('Sync failed — check Gist ID & gist token');
+      setSyncBadge('err', `Sync paused (${err.message}). Local edits safe.`);
+      if (!silent) showToast('Sync failed — check your repo token');
     } finally {
       syncInFlight = false;
     }
   }
 
-  async function pullFromGist(force = false, silent = true) {
-    if (!syncCfg || !syncCfg.gistId || !syncCfg.token || syncInFlight) return;
+  async function pullFromPrivateRepo(force = false, silent = true) {
+    if (!authToken || syncInFlight) return;
     if (!force && Date.now() - lastPullAt < 12000) return;
     lastPullAt = Date.now();
     syncInFlight = true;
-    setSyncBadge('syncing', 'Checking cloud for latest edits...');
+    setSyncBadge('syncing', 'Loading private data...');
     try {
-      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}?t=${Date.now()}`, {
-        headers: {
-          'Authorization': `Bearer ${syncCfg.token}`,
-          'Accept': 'application/vnd.github+json'
-        }
+      const res = await fetch(`https://api.github.com/repos/${ALLOWED_OWNER}/${PRIVATE_REPO}/contents/${DATA_FILE}?t=${Date.now()}`, {
+        headers: { 'Authorization': `Bearer ${authToken}`, 'Accept': 'application/vnd.github+json' }
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const fileObj = data.files && data.files[GIST_FILE];
-      if (fileObj && fileObj.content) {
-        const remote = JSON.parse(fileObj.content);
+      remoteSha = data.sha;
+      if (data.content) {
+        const remote = JSON.parse(b64ToUtf8(data.content));
         const rTime = typeof remote.updatedAt === 'number' ? remote.updatedAt : 0;
         const lTime = typeof state.updatedAt === 'number' ? state.updatedAt : 0;
-        if (remote.habits && remote.goals && rTime > lTime) {
+        if (remote.habits && (rTime >= lTime || lTime === 0)) {
           state = remote;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
-          setSyncBadge('ok', `Pulled newer edits at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-          if (!silent) showToast('☁️ Pulled latest updates from your other device!');
+          setSyncBadge('ok', `Private Sync ✓ (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`);
+          if (!silent) showToast('🔒 Private data synced!');
           syncInFlight = false;
           return;
-        } else if (lTime > rTime || !remote.habits) {
+        } else if (lTime > rTime) {
           syncInFlight = false;
-          await pushToGist(silent);
+          await pushToPrivateRepo(silent);
           return;
         }
       }
       setSyncBadge('ok');
-      if (!silent) showToast('☁️ Already up to date!');
+      if (!silent) showToast('🔒 Already up to date!');
     } catch (err) {
-      setSyncBadge('err', `Could not reach cloud (${err.message})`);
-      if (!silent) showToast('Could not sync — verify Gist ID & token');
+      setSyncBadge('err', `Could not reach private repo (${err.message})`);
+      if (!silent) showToast('Sync error — check repo permission on token');
     } finally {
       syncInFlight = false;
     }
   }
 
   function scheduleCloudPush() {
-    if (!syncCfg || !syncCfg.gistId || !syncCfg.token) return;
+    if (!authToken) return;
     clearTimeout(syncPushTimer);
     setSyncBadge('syncing', 'Syncing soon...');
-    syncPushTimer = setTimeout(() => pushToGist(true), 1400);
+    syncPushTimer = setTimeout(() => pushToPrivateRepo(true), 1400);
   }
 
   function save(skipCloud = false) {
@@ -2275,17 +2325,15 @@
     if (!skipCloud) scheduleCloudPush();
   }
 
-  // 1-Tap Phone Setup Link Parser (#sync=...) — immediately cleans URL bar!
+  // 1-Tap Phone Sign-In Link Parser (#auth=...) — immediately cleans URL bar!
   function checkPhoneMagicHash() {
-    if (!location.hash || !location.hash.startsWith('#sync=')) return false;
+    if (!location.hash || !location.hash.startsWith('#auth=')) return false;
     try {
-      const b64 = location.hash.slice(6);
-      const parsed = JSON.parse(atob(decodeURIComponent(b64)));
-      if (parsed.g && parsed.t) {
-        syncCfg = { gistId: parsed.g, token: parsed.t };
-        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+      const tok = atob(decodeURIComponent(location.hash.slice(6)));
+      if (tok && tok.length > 10) {
+        authToken = tok;
+        localStorage.setItem(SYNC_CFG_KEY, authToken);
         history.replaceState(null, '', location.pathname + location.search);
-        showToast('📱 Connected! Syncing with your laptop now...');
         return true;
       }
     } catch {}
@@ -2294,9 +2342,8 @@
 
   const syncBackdrop = document.getElementById('syncBackdrop');
   function openSyncModal() {
-    document.getElementById('syncGistInput').value = syncCfg?.gistId || '';
-    document.getElementById('syncTokenInput').value = syncCfg?.token || '';
-    const connected = !!(syncCfg && syncCfg.gistId && syncCfg.token);
+    document.getElementById('syncTokenInput').value = authToken || '';
+    const connected = !!authToken;
     document.getElementById('syncNowBtn').style.display = connected ? 'inline-flex' : 'none';
     document.getElementById('syncConnectedActions').style.display = connected ? 'flex' : 'none';
     syncBackdrop.classList.add('open');
@@ -2307,35 +2354,76 @@
   document.getElementById('closeSyncBtn').onclick = closeSyncModal;
   syncBackdrop.onclick = (e) => { if (e.target === syncBackdrop) closeSyncModal(); };
 
-  document.getElementById('syncConnectBtn').onclick = async () => {
-    const g = document.getElementById('syncGistInput').value.trim();
-    const t = document.getElementById('syncTokenInput').value.trim();
-    if (!g || !t) { showToast('Enter both Gist ID and GitHub Token'); return; }
-    syncCfg = { gistId: g, token: t };
-    localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+  async function completeSignIn(token, fromGate = false) {
+    await verifyAccountToken(token);
+    authToken = token;
+    localStorage.setItem(SYNC_CFG_KEY, authToken);
+    unlockApp();
     document.getElementById('syncNowBtn').style.display = 'inline-flex';
     document.getElementById('syncConnectedActions').style.display = 'flex';
-    await pullFromGist(true, false);
+    await pullFromPrivateRepo(true, !fromGate);
+    renderAll();
+  }
+
+  document.getElementById('authGateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tok = document.getElementById('gateTokenInput').value.trim();
+    const errEl = document.getElementById('gateErrorMsg');
+    const btn = document.getElementById('gateSubmitBtn');
+    if (!tok) return;
+    errEl.style.display = 'none';
+    btn.textContent = 'Verifying GitHub account...';
+    btn.disabled = true;
+    try {
+      await completeSignIn(tok, true);
+      document.getElementById('gateTokenInput').value = '';
+    } catch (err) {
+      errEl.textContent = err.message || 'Sign-in failed';
+      errEl.style.display = 'block';
+    } finally {
+      btn.textContent = '🔓 Sign In & Unlock Workspace';
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('syncConnectBtn').onclick = async () => {
+    const t = document.getElementById('syncTokenInput').value.trim();
+    if (!t) { showToast('Paste your GitHub repo token'); return; }
+    try {
+      await completeSignIn(t, false);
+      closeSyncModal();
+    } catch (err) {
+      showToast(err.message || 'Sign-in failed');
+    }
   };
-  document.getElementById('syncNowBtn').onclick = () => pullFromGist(true, false);
+  document.getElementById('syncNowBtn').onclick = () => pullFromPrivateRepo(true, false);
   document.getElementById('syncDisconnectBtn').onclick = () => {
-    syncCfg = null;
+    authToken = '';
+    remoteSha = null;
     localStorage.removeItem(SYNC_CFG_KEY);
-    setSyncBadge('off');
-    document.getElementById('syncNowBtn').style.display = 'none';
-    document.getElementById('syncConnectedActions').style.display = 'none';
-    showToast('Disconnected cloud sync on this device');
+    if (IS_HOSTED) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      closeSyncModal();
+      lockApp();
+      showToast('🔒 Signed out & locked cleanly');
+    } else {
+      setSyncBadge('off');
+      document.getElementById('syncNowBtn').style.display = 'none';
+      document.getElementById('syncConnectedActions').style.display = 'none';
+      showToast('Signed out on this browser');
+    }
   };
   document.getElementById('copyPhoneLinkBtn').onclick = () => {
-    if (!syncCfg || !syncCfg.gistId || !syncCfg.token) return;
-    const base = location.protocol.startsWith('http') ? (location.origin + location.pathname) : HOSTED_URL;
-    const magic = `${base}#sync=${encodeURIComponent(btoa(JSON.stringify({ g: syncCfg.gistId, t: syncCfg.token })))}`;
+    if (!authToken) return;
+    const base = IS_HOSTED ? (location.origin + location.pathname) : HOSTED_URL;
+    const magic = `${base}#auth=${encodeURIComponent(btoa(authToken))}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(magic).then(() => showToast('📱 Phone Setup Link copied! Send it to your phone & tap once.')).catch(() => fallbackCopy(magic));
+      navigator.clipboard.writeText(magic).then(() => showToast('📱 Private 1-Tap Phone Sign-In Link copied!')).catch(() => fallbackCopy(magic));
     } else fallbackCopy(magic);
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromGist(false, true); });
-  window.addEventListener('focus', () => pullFromGist(false, true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && authToken) pullFromPrivateRepo(false, true); });
+  window.addEventListener('focus', () => { if (authToken) pullFromPrivateRepo(false, true); });
 
   function addXP(pts, reason, evt, big = false) {
     const oldLvl = Math.floor((state.xp || 0) / 150) + 1;
@@ -2366,7 +2454,7 @@
     const xp = state.xp || 0;
     const lvl = Math.floor(xp / 150) + 1;
     const prog = Math.round(((xp % 150) / 150) * 100);
-    const ranks = ['Wind Apprentice', 'Wing Crafter', 'Glider Pilot', 'Balloon Navigator', 'Sky Captain', 'Caproni Dreamer', 'Ryusui Sovereign'];
+    const ranks = ['Wind Apprentice', 'Wing Crafter', 'Glider Pilot', 'Balloon Navigator', 'Sky Captain', 'Starlight Dreamer', 'Sky Sovereign'];
     const rank = ranks[Math.min(ranks.length - 1, lvl - 1)];
     const mult = comboCount >= 5 ? '2.0' : comboCount >= 3 ? '1.5' : '1.0';
     document.getElementById('xpRankTitle').textContent = `🏆 Lv. ${lvl} · ${rank}`;
@@ -2388,7 +2476,7 @@
       [15, 'Liftoff! 🌅 Rising gently above Aswan & the Nile...'],
       [40, 'Golden Horizon 🎈 Steady 75% climb — smooth winds!'],
       [70, 'Cloud Layer ✈️ High-signal builder altitude!'],
-      [90, 'Starlight Cruise ✨ Peak Ryusui × Caproni flow!']
+      [90, 'Starlight Cruise ✨ Peak sovereign flow!']
     ];
     let zText = zones[0][1];
     zones.forEach(([minP, txt]) => { if (altPts >= minP) zText = txt; });
@@ -2572,8 +2660,12 @@
   let visionZoneFilter = 'all';
 
   function renderCountdown() {
-    const diff = daysBetween(dateKey(), '2027-06-06');
-    document.getElementById('sbDaysTo21').textContent = diff > 0 ? `${diff} days left` : (diff === 0 ? 'HAPPY 21ST! 🎂' : '21 & Flying ✨');
+    const p = state.profile || {};
+    const target = p.countdownDate || '2027-06-06';
+    const diff = daysBetween(dateKey(), target);
+    document.getElementById('sbCdTitle').textContent = p.countdownTitle || '✨ 2027 Milestone';
+    document.getElementById('sbCdSub').textContent = p.countdownSub || '';
+    document.getElementById('sbDaysTo21').textContent = diff > 0 ? `${diff} days left` : (diff === 0 ? 'TODAY! 🎂' : 'Flying ✨');
   }
 
   function ensureTodayData() {
@@ -2586,7 +2678,7 @@
     if (!state.weeklyReviews) state.weeklyReviews = [];
     if (!state.dopamineMenu) {
       state.dopamineMenu = {
-        appetizers: ['Cold water + 3m splits/hip stretch', 'Step to balcony & feel the wind (Ryusui check)', 'Play 1 favorite upbeat song', '2m quiet dhikr & slow exhale'],
+        appetizers: ['Cold water + 3m stretch', 'Step outside & breathe fresh air', 'Play 1 favorite upbeat song', '2m quiet reflection & slow exhale'],
         entrees: ['Fold/trim a foamboard glider wing ✈️', '45m gym strength workout 💪', 'Cook a light Mediterranean meal 🥗', 'Tea & real laughter with family ☕'],
         sides: ['Soft rain audio while reading Leishman', 'Aerospace/tech podcast while tidying desk'],
         specials: ['Guilt-free movie + chips "Be Nothing" night 🎬', 'Plan Aswan & sunrise hot air balloon 🎈']
@@ -2616,7 +2708,8 @@
     const now = new Date();
     const hr = now.getHours();
     const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('todayGreeting').textContent = `${greet}, Nada 🌸`;
+    const dName = (state.profile && state.profile.displayName) || 'Pilot';
+    document.getElementById('todayGreeting').textContent = `${greet}, ${dName} 🌸`;
     document.getElementById('todayDateSub').textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const k = dateKey();
 
@@ -3176,11 +3269,10 @@
 
     const milestonesHtml = `
       <div class="year-milestones">
-        <span class="ym-chip" data-jump="2027-01-20">🎈 Q1 (Jan–Mar): Aswan & Hot Air Balloon</span>
-        <span class="ym-chip" data-jump="2027-04-05">🌍 Q2 (Apr): Email NU Exchange Calls</span>
-        <span class="ym-chip" data-jump="2027-06-06" style="border-color:var(--gold);color:var(--gold);">🎂 June 6, 2027: Turning 21!</span>
-        <span class="ym-chip" data-jump="2027-07-05">📝 Q3 (Jul–Sep): Big Vacation IELTS / TOEFL</span>
-        <span class="ym-chip" data-jump="2027-10-01">🦅 Q4 (Oct–Dec): Sem 3 Exchange App</span>
+        <span class="ym-chip" data-jump="2027-01-15">🌱 Q1 (Jan–Mar)</span>
+        <span class="ym-chip" data-jump="2027-04-01">🌸 Q2 (Apr–Jun)</span>
+        <span class="ym-chip" data-jump="2027-07-01">☀️ Q3 (Jul–Sep)</span>
+        <span class="ym-chip" data-jump="2027-10-01">🦅 Q4 (Oct–Dec)</span>
       </div>`;
 
     let monthsHtml = '<div class="year-grid">';
@@ -4048,16 +4140,23 @@
       <text x="52" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${overallPct}%</text>
       <text x="52" y="65" text-anchor="middle" font-size="9" fill="var(--ink-soft)">2027 GOALS</text>`;
 
-    // Curated Zone-Filtered Gallery
+    // Dynamic private hero from state.profile
+    const prof = state.profile || {};
+    if (prof.heroTag) document.getElementById('visionHeroTag').textContent = prof.heroTag;
+    if (prof.heroQuote) document.getElementById('visionHeroQuote').textContent = prof.heroQuote;
+    if (prof.heroSub) document.getElementById('visionHeroSub').textContent = prof.heroSub;
+
+    // Curated Zone-Filtered Gallery (supports private repo Blob images!)
     document.querySelectorAll('.vz-tab').forEach(b => b.classList.toggle('active', b.dataset.vzone === visionZoneFilter));
     const vGrid = document.getElementById('visionGrid'); vGrid.innerHTML = '';
     const cards = state.visionCards.filter(vc => visionZoneFilter === 'all' || vc.zone === visionZoneFilter);
     if (!cards.length) vGrid.innerHTML = `<div class="empty-note">No photos in this zone yet — pin your favorite Pinterest photo above! 📌</div>`;
     cards.forEach(vc => {
       const card = document.createElement('div'); card.className = 'vision-card';
+      const isPriv = typeof vc.img === 'string' && vc.img.startsWith('private:');
       card.innerHTML = `
         <div class="vision-img-wrap">
-          <img src="${vc.img}" alt="${esc(vc.title)}" />
+          <img src="${isPriv ? '' : vc.img}" alt="${esc(vc.title)}" />
           <span class="vision-zone-tag">${ZONE_LABELS[vc.zone] || '✨ 2027'}</span>
           <button class="vision-del" title="Remove">✕</button>
           <div class="vision-overlay">
@@ -4065,6 +4164,10 @@
             <p>${esc(vc.sub)}</p>
           </div>
         </div>`;
+      if (isPriv) {
+        const imgEl = card.querySelector('img');
+        resolvePrivateAsset(vc.img).then(u => { if (u) imgEl.src = u; });
+      }
       card.querySelector('.vision-del').onclick = () => { state.visionCards = state.visionCards.filter(x => x.id !== vc.id); save(); renderVision(); };
       vGrid.appendChild(card);
     });
@@ -4167,12 +4270,27 @@
   }
 
   applyUiPrefs();
-  renderAll();
   const magicPaired = checkPhoneMagicHash();
-  if (syncCfg && syncCfg.gistId && syncCfg.token) {
-    pullFromGist(true, !magicPaired);
+  if (IS_HOSTED) {
+    if (authToken) {
+      lockApp();
+      verifyAccountToken(authToken).then(async () => {
+        unlockApp();
+        await pullFromPrivateRepo(true, !magicPaired);
+        renderAll();
+      }).catch(() => {
+        authToken = '';
+        localStorage.removeItem(SYNC_CFG_KEY);
+        lockApp();
+      });
+    } else {
+      lockApp();
+    }
   } else {
-    setSyncBadge('off');
+    unlockApp();
+    renderAll();
+    if (authToken) pullFromPrivateRepo(true, true);
+    else setSyncBadge('off');
   }
 })();
 </script>
