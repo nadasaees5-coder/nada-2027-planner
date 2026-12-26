@@ -1978,6 +1978,17 @@
             <input type="checkbox" id="edEarly" /> 3-Day-Early Alert
           </label>
         </div>
+        <div id="edHabitFields" style="display:none;">
+          <input type="text" id="edEmoji" placeholder="Emoji" style="width:80px;text-align:center;" />
+        </div>
+        <div id="edGoalFields" style="display:none;">
+          <input type="text" id="edDeadline" placeholder="Target window (e.g., Q2 2027)" style="width:100%;" />
+        </div>
+        <div class="form-row" id="edQuickActions" style="display:none;gap:6px;">
+          <button type="button" class="btn btn-xs btn-soft" id="edToggleDoneBtn">✓ Toggle Done</button>
+          <button type="button" class="btn btn-xs btn-soft" id="edPomoBtn">🍅 Pomodoro</button>
+          <button type="button" class="btn btn-xs btn-danger" id="edDeleteBtn">🗑️ Delete</button>
+        </div>
         <button type="submit" class="btn btn-primary">💾 Save Changes</button>
       </form>
     </div>
@@ -2887,6 +2898,7 @@
             <div class="task-meta"><span class="cat-pill ${c.pill}">${c.emoji} ${c.name}</span> ${tag}</div>
           </div>
           <button class="btn btn-xs btn-soft" data-pomo title="Focus on this in Pomodoro">🍅 Pomo</button>
+          <button class="btn btn-xs" data-edit title="Edit event">✏️</button>
           <button class="btn btn-xs" data-totask title="Add to Tasks / Matrix">→ Task</button>
         `;
         item.querySelector('.task-check').onclick = (e) => {
@@ -2899,6 +2911,7 @@
           }
         };
         item.querySelector('[data-pomo]').onclick = () => launchPomoForItem({ type: 'event', id: ev.id, title: ev.title, cat: ev.cat }, 'pomo25', true);
+        item.querySelector('[data-edit]').onclick = () => openEditModal('event', ev.id);
         item.querySelector('[data-totask]').onclick = () => sendEventToTasks(ev.id);
         agenda.appendChild(item);
       });
@@ -3227,11 +3240,22 @@
   // MOBILE 2-TAP QUICK-ADD SHEET (Calendar / Task / Pomodoro)
   let qaMode = 'cal';
   const qaBackdrop = document.getElementById('quickAddBackdrop');
-  function openQuickAdd() {
-    document.getElementById('qaDate').value = selectedDate || dateKey();
+  function openQuickAdd(presetDate, presetStart, presetEnd) {
+    document.getElementById('qaDate').value = presetDate || selectedDate || dateKey();
+    if (presetStart) document.getElementById('qaStart').value = presetStart;
+    if (presetEnd) document.getElementById('qaEnd').value = presetEnd;
     document.getElementById('qaTitle').value = '';
     qaBackdrop.classList.add('open');
     setTimeout(() => document.getElementById('qaTitle').focus(), 40);
+  }
+  function openQuickAddForSlot(dk, st, en) {
+    document.querySelectorAll('#qaModeTabs .sf-chip').forEach(x => x.classList.toggle('active', x.dataset.qamode === 'cal'));
+    qaMode = 'cal';
+    document.getElementById('qaCalFields').style.display = 'flex';
+    document.getElementById('qaTaskFields').style.display = 'none';
+    document.getElementById('qaPomoFields').style.display = 'none';
+    document.getElementById('qaSubmitBtn').textContent = 'Save Time Slot 📅';
+    openQuickAdd(dk, st, en);
   }
   function closeQuickAdd() { qaBackdrop.classList.remove('open'); }
   document.getElementById('mobileFabBtn').onclick = openQuickAdd;
@@ -3355,30 +3379,18 @@
       slot.onclick = () => {
         const dk = slot.dataset.slotdate, hr = parseInt(slot.dataset.slothr, 10);
         selectedDate = dk;
+        const st = `${pad(hr)}:00`, en = `${pad(Math.min(23, hr + 1))}:00`;
         document.getElementById('evDate').value = dk;
-        document.getElementById('evTime').value = `${pad(hr)}:00`;
-        document.getElementById('evEndTime').value = `${pad(Math.min(23, hr + 1))}:00`;
-        renderSelectedDayPanel(filterCat);
-        document.getElementById('evTitle').focus();
-        showToast(`Slot ready: ${dk} at ${pad(hr)}:00 ✨`);
+        document.getElementById('evTime').value = st;
+        document.getElementById('evEndTime').value = en;
+        openQuickAddForSlot(dk, st, en);
       };
     });
     wrap.querySelectorAll('[data-evid]').forEach(el => {
       el.onclick = (ev) => {
         ev.stopPropagation();
         if (el.dataset.evdate) selectedDate = el.dataset.evdate;
-        const item = state.events.find(x => x.id === el.dataset.evid);
-        if (item) {
-          item.done = !item.done;
-          syncLinkedDone('event', item.id, item.done);
-          if (item.done) {
-            item._lastXp = addXP(15, 'Time block completed! ✨', ev);
-          } else {
-            removeXP(item._lastXp || 15, 'Time block unchecked');
-            delete item._lastXp;
-          }
-          save(); renderAll();
-        }
+        openEditModal('event', el.dataset.evid);
       };
     });
   }
@@ -4129,20 +4141,25 @@
     }
   }
 
-  // UNIVERSAL EDIT MODAL (Tasks & Calendar Events)
-  let editTarget = null; // { type: 'task'|'event', id }
+  // UNIVERSAL EDIT MODAL (Tasks, Calendar Events, Habits & Goals)
+  let editTarget = null; // { type: 'task'|'event'|'habit'|'goal', id }
   const editBackdrop = document.getElementById('editItemBackdrop');
   function openEditModal(type, id) {
     editTarget = { type, id };
     document.getElementById('edTaskFields').style.display = type === 'task' ? 'block' : 'none';
     document.getElementById('edEventFields').style.display = type === 'event' ? 'flex' : 'none';
+    document.getElementById('edHabitFields').style.display = type === 'habit' ? 'block' : 'none';
+    document.getElementById('edGoalFields').style.display = type === 'goal' ? 'block' : 'none';
+    document.getElementById('edCat').style.display = type === 'goal' ? 'none' : 'block';
+    document.getElementById('edQuickActions').style.display = (type === 'task' || type === 'event') ? 'flex' : 'none';
+
     if (type === 'task') {
       const t = state.tasks.find(x => x.id === id); if (!t) return;
       document.getElementById('editModalTitle').textContent = '✏️ Edit Task';
       document.getElementById('edTitle').value = t.text;
       document.getElementById('edCat').value = CATS[t.cat] ? t.cat : 'study';
       document.getElementById('edQuad').value = t.quad || 'q2';
-    } else {
+    } else if (type === 'event') {
       const ev = state.events.find(x => x.id === id); if (!ev) return;
       document.getElementById('editModalTitle').textContent = '✏️ Edit Calendar Event';
       document.getElementById('edTitle').value = ev.title;
@@ -4151,6 +4168,17 @@
       document.getElementById('edStart').value = ev.time || '';
       document.getElementById('edEnd').value = ev.endTime || '';
       document.getElementById('edEarly').checked = !!ev.early;
+    } else if (type === 'habit') {
+      const h = state.habits.find(x => x.id === id); if (!h) return;
+      document.getElementById('editModalTitle').textContent = '✏️ Edit Habit';
+      document.getElementById('edTitle').value = h.name;
+      document.getElementById('edCat').value = CATS[h.cat] ? h.cat : 'health';
+      document.getElementById('edEmoji').value = h.emoji || '🌸';
+    } else if (type === 'goal') {
+      const g = state.goals.find(x => x.id === id); if (!g) return;
+      document.getElementById('editModalTitle').textContent = '✏️ Edit 2027 Goal';
+      document.getElementById('edTitle').value = g.title;
+      document.getElementById('edDeadline').value = g.deadline || '';
     }
     editBackdrop.classList.add('open');
     setTimeout(() => document.getElementById('edTitle').focus(), 40);
@@ -4158,6 +4186,41 @@
   function closeEditModal() { editBackdrop.classList.remove('open'); editTarget = null; }
   document.getElementById('closeEditModalBtn').onclick = closeEditModal;
   editBackdrop.onclick = (e) => { if (e.target === editBackdrop) closeEditModal(); };
+
+  document.getElementById('edToggleDoneBtn').onclick = (e) => {
+    if (!editTarget) return;
+    if (editTarget.type === 'task') {
+      const t = state.tasks.find(x => x.id === editTarget.id);
+      if (t) {
+        t.done = !t.done; syncLinkedDone('task', t.id, t.done);
+        if (t.done) t._lastXp = addXP(t.quad === 'q2' ? 25 : 15, 'Task Done ✨', e);
+        else { removeXP(t._lastXp || 15, 'Task unchecked'); delete t._lastXp; }
+      }
+    } else if (editTarget.type === 'event') {
+      const ev = state.events.find(x => x.id === editTarget.id);
+      if (ev) {
+        ev.done = !ev.done; syncLinkedDone('event', ev.id, ev.done);
+        if (ev.done) ev._lastXp = addXP(15, 'Time block completed! ✨', e);
+        else { removeXP(ev._lastXp || 15, 'Unchecked'); delete ev._lastXp; }
+      }
+    }
+    closeEditModal(); save(); renderAll();
+  };
+  document.getElementById('edPomoBtn').onclick = () => {
+    if (!editTarget) return;
+    const isEv = editTarget.type === 'event';
+    const item = isEv ? state.events.find(x => x.id === editTarget.id) : state.tasks.find(x => x.id === editTarget.id);
+    if (!item) return;
+    closeEditModal();
+    launchPomoForItem({ type: editTarget.type, id: item.id, title: isEv ? item.title : item.text, cat: item.cat }, 'pomo25', true);
+  };
+  document.getElementById('edDeleteBtn').onclick = () => {
+    if (!editTarget) return;
+    if (editTarget.type === 'task') state.tasks = state.tasks.filter(x => x.id !== editTarget.id);
+    else if (editTarget.type === 'event') state.events = state.events.filter(x => x.id !== editTarget.id);
+    closeEditModal(); save(); renderAll(); showToast('Deleted');
+  };
+
   document.getElementById('editItemForm').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!editTarget) return;
@@ -4172,7 +4235,7 @@
           if (ev) { ev.title = title; ev.cat = cat; }
         }
       }
-    } else {
+    } else if (editTarget.type === 'event') {
       const ev = state.events.find(x => x.id === editTarget.id);
       if (ev) {
         ev.title = title; ev.cat = cat;
@@ -4182,6 +4245,12 @@
         ev.early = document.getElementById('edEarly').checked;
         state.tasks.forEach(t => { if (t.linkedEventId === ev.id) { t.text = title; t.cat = cat; } });
       }
+    } else if (editTarget.type === 'habit') {
+      const h = state.habits.find(x => x.id === editTarget.id);
+      if (h) { h.name = title; h.cat = cat; h.emoji = document.getElementById('edEmoji').value.trim() || '🌸'; }
+    } else if (editTarget.type === 'goal') {
+      const g = state.goals.find(x => x.id === editTarget.id);
+      if (g) { g.title = title; g.deadline = document.getElementById('edDeadline').value.trim() || g.deadline; }
     }
     closeEditModal(); save(); renderAll(); showToast('Updated & synced! ✏️✨');
   });
@@ -4279,7 +4348,7 @@
     state.habits.forEach(h => {
       const c = CATS[h.cat] || CATS.health, tr = document.createElement('tr'); tr.className = 'habit-row';
       const cells = days.map(d => { const on = !!h.checks[d.key]; if (on) totalChecks++; return `<td><button class="habit-dot-btn ${on ? 'checked' : ''}" data-day="${d.key}">${on ? '✓' : '·'}</button></td>`; }).join('');
-      tr.innerHTML = `<td><div style="font-weight:700;font-size:0.89rem;">${esc(h.emoji)} ${esc(h.name)}</div><span class="cat-pill ${c.pill}" style="margin-top:3px;">${c.name}</span></td>${cells}<td><span class="nav-badge">🔥 ${calcHabitStreak(h)}d</span></td><td><button class="btn btn-xs btn-danger">✕</button></td>`;
+      tr.innerHTML = `<td><div style="font-weight:700;font-size:0.89rem;">${esc(h.emoji)} ${esc(h.name)}</div><span class="cat-pill ${c.pill}" style="margin-top:3px;">${c.name}</span></td>${cells}<td><span class="nav-badge">🔥 ${calcHabitStreak(h)}d</span></td><td style="white-space:nowrap;"><button class="btn btn-xs" data-edit>✏️</button> <button class="btn btn-xs btn-danger">✕</button></td>`;
       tr.querySelectorAll('.habit-dot-btn').forEach(btn => {
         btn.onclick = (e) => {
           const dk = btn.dataset.day;
@@ -4294,6 +4363,7 @@
           save(); renderAll();
         };
       });
+      tr.querySelector('[data-edit]').onclick = () => openEditModal('habit', h.id);
       tr.querySelector('.btn-danger').onclick = () => { state.habits = state.habits.filter(x => x.id !== h.id); save(); renderAll(); };
       body.appendChild(tr);
     });
@@ -4439,7 +4509,7 @@
       const dCnt = g.steps.filter(s => s.done).length, pct = g.steps.length ? Math.round((dCnt / g.steps.length) * 100) : 0;
       const card = document.createElement('div'); card.className = 'card';
       card.innerHTML = `
-        <div class="card-title" style="margin-bottom:4px;"><span>${esc(g.title)}</span><span class="nav-badge">${pct}%</span></div>
+        <div class="card-title" style="margin-bottom:4px;"><span>${esc(g.title)}</span><div style="display:flex;gap:5px;align-items:center;"><button class="btn btn-xs" data-editgoal>✏️</button><span class="nav-badge">${pct}%</span></div></div>
         <div style="font-size:0.78rem;color:var(--ink-soft);">Target: <strong>${esc(g.deadline)}</strong></div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="stack" style="gap:6px;margin-bottom:10px;" data-steps></div>
@@ -4448,10 +4518,11 @@
           <button class="btn btn-xs btn-soft" data-addstep>Add</button>
           <button class="btn btn-xs btn-danger" data-delgoal>Delete</button>
         </div>`;
+      card.querySelector('[data-editgoal]').onclick = () => openEditModal('goal', g.id);
       const sBox = card.querySelector('[data-steps]');
       g.steps.forEach(st => {
         const row = document.createElement('div'); row.className = 'task-item' + (st.done ? ' done' : ''); row.style.padding = '7px 10px';
-        row.innerHTML = `<button class="task-check">${st.done ? '✓' : ''}</button><div class="task-body"><div class="task-text" style="font-size:0.83rem;">${esc(st.text)}</div></div>`;
+        row.innerHTML = `<button class="task-check">${st.done ? '✓' : ''}</button><input type="text" value="${esc(st.text)}" style="flex:1;border:none;background:transparent;padding:2px 4px;font-size:0.83rem;font-weight:600;" /><button class="btn btn-xs btn-danger">✕</button>`;
         row.querySelector('.task-check').onclick = (e) => {
           st.done = !st.done;
           if (st.done) {
@@ -4462,6 +4533,8 @@
           }
           save(); renderVision(); renderXP();
         };
+        row.querySelector('input').onchange = (e) => { st.text = e.target.value; save(); };
+        row.querySelector('.btn-danger').onclick = () => { g.steps = g.steps.filter(x => x.id !== st.id); save(); renderVision(); };
         sBox.appendChild(row);
       });
       card.querySelector('[data-addstep]').onclick = () => { const inp = card.querySelector('[data-newstep]'); if (!inp.value.trim()) return; g.steps.push({ id: uid(), text: inp.value.trim(), done: false }); save(); renderVision(); };
