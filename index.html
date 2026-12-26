@@ -58,6 +58,7 @@
     --cat-fun-bg: rgba(94, 224, 166, 0.20);      --cat-fun-fg: #9cf5cb;
     --cat-health-bg: rgba(255, 142, 114, 0.20);  --cat-health-fg: #ffb8a6;
     --cat-income-bg: rgba(106, 184, 255, 0.20);  --cat-income-fg: #a3d2ff;
+    --cat-hobbies-bg: rgba(242, 133, 192, 0.22); --cat-hobbies-fg: #ffc2e4;
   }
 
   /* 2. DEEP FOREST SAGE & CHAMPAGNE GOLD (CALM LUXURY GREEN) */
@@ -105,6 +106,7 @@
     --cat-fun-bg: rgba(115, 186, 255, 0.22);     --cat-fun-fg: #a8d4ff;
     --cat-health-bg: rgba(92, 224, 181, 0.22);   --cat-health-fg: #9ef7da;
     --cat-income-bg: rgba(235, 196, 104, 0.20);  --cat-income-fg: #ffe29e;
+    --cat-hobbies-bg: rgba(242, 148, 196, 0.22); --cat-hobbies-fg: #ffc7e5;
   }
 
   /* 3. DARKER BERRY DAY MODE */
@@ -151,6 +153,7 @@
     --cat-fun-bg: #e1f6ed;      --cat-fun-fg: #217a57;
     --cat-health-bg: #ffe6df;   --cat-health-fg: #bd4c30;
     --cat-income-bg: #e2efff;   --cat-income-fg: #2764ab;
+    --cat-hobbies-bg: #fde4f3;  --cat-hobbies-fg: #a82874;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -368,6 +371,7 @@
   .cat-fun      { background: var(--cat-fun-bg);      color: var(--cat-fun-fg); }
   .cat-health   { background: var(--cat-health-bg);   color: var(--cat-health-fg); }
   .cat-income   { background: var(--cat-income-bg);   color: var(--cat-income-fg); }
+  .cat-hobbies  { background: var(--cat-hobbies-bg);  color: var(--cat-hobbies-fg); }
 
   /* XP / LEVEL BAR & SCIENCE COACH */
   .xp-banner {
@@ -1155,6 +1159,7 @@
                 <option value="deen">🕌 Praying & Deen</option>
                 <option value="family">👨‍👩‍👧 Family</option>
                 <option value="fun">🌸 Fun & Rest</option>
+                <option value="hobbies">🎨 Hobbies & Creative</option>
                 <option value="health">💪 Health & Gym</option>
                 <option value="income">💰 Financial / Work</option>
               </select>
@@ -1258,6 +1263,7 @@
             <option value="deen">🕌 Praying & Deen</option>
             <option value="family">👨‍👩‍👧 Family</option>
             <option value="fun">🌸 Fun & Rest</option>
+            <option value="hobbies">🎨 Hobbies & Creative</option>
             <option value="health">💪 Health & Gym</option>
             <option value="income">💰 Financial / Work</option>
           </select>
@@ -1322,6 +1328,7 @@
                 <option value="deen">🕌 Praying & Deen</option>
                 <option value="family">👨‍👩‍👧 Family</option>
                 <option value="fun">🌸 Fun & Rest</option>
+                <option value="hobbies">🎨 Hobbies & Creative</option>
                 <option value="health">💪 Health & Gym</option>
                 <option value="income">💰 Financial / Work</option>
               </select>
@@ -1395,6 +1402,7 @@
                 <option value="deen">🕌 Praying & Deen</option>
                 <option value="family">👨‍👩‍👧 Family</option>
                 <option value="fun">🌸 Fun & Guilt-Free Rest</option>
+                <option value="hobbies">🎨 Hobbies & Creative</option>
                 <option value="health">💪 Health & Gym</option>
                 <option value="income">💰 Financial / Work</option>
               </select>
@@ -1439,6 +1447,7 @@
               <option value="deen">🕌 Praying & Deen</option>
               <option value="family">👨‍👩‍👧 Family</option>
               <option value="fun">🌸 Fun & Rest</option>
+              <option value="hobbies">🎨 Hobbies & Creative</option>
               <option value="health">💪 Health & Gym</option>
               <option value="income">💰 Financial / Work</option>
             </select>
@@ -1501,6 +1510,7 @@
             <option value="deen">🕌 Praying & Deen</option>
             <option value="family">👨‍👩‍👧 Family</option>
             <option value="fun">🌸 Fun & Rest</option>
+            <option value="hobbies">🎨 Hobbies & Creative</option>
             <option value="health">💪 Health & Gym</option>
             <option value="income">💰 Financial / Work</option>
           </select>
@@ -1594,6 +1604,7 @@
                 <option value="study">📚 Study & NU</option>
                 <option value="research">✈️ Research & Flight</option>
                 <option value="fun">🌸 Fun & Rest</option>
+                <option value="hobbies">🎨 Hobbies & Creative</option>
                 <option value="income">💰 Financial / Work</option>
               </select>
               <button type="submit" class="btn btn-primary">Add Habit</button>
@@ -1771,6 +1782,7 @@
               <option value="flight">✈️ Flight & Abroad</option>
               <option value="deen">🕌 Deen & Peace</option>
               <option value="wealth">💰 Self-Sufficiency</option>
+              <option value="hobbies">🎨 Hobbies & Glow-Up</option>
             </select>
             <label class="btn btn-primary btn-sm" style="cursor:pointer;">
               📌 Pin Photo
@@ -1785,6 +1797,7 @@
           <button class="vz-tab" data-vzone="flight">✈️ Flight & Semester Abroad</button>
           <button class="vz-tab" data-vzone="deen">🕌 Deen, Family & Peace</button>
           <button class="vz-tab" data-vzone="wealth">💰 Light Self-Sufficiency</button>
+          <button class="vz-tab" data-vzone="hobbies">🎨 Hobbies & Glow-Up</button>
         </div>
 
         <div class="vision-bento" id="visionGrid"></div>
@@ -1869,6 +1882,7 @@
           <option value="deen">🕌 Praying & Deen</option>
           <option value="family">👨‍👩‍👧 Family</option>
           <option value="fun">🌸 Fun & Rest</option>
+          <option value="hobbies">🎨 Hobbies & Creative</option>
           <option value="health">💪 Health & Gym</option>
           <option value="income">💰 Financial / Work</option>
         </select>
@@ -1958,6 +1972,7 @@
           <option value="deen">🕌 Praying & Deen</option>
           <option value="family">👨‍👩‍👧 Family</option>
           <option value="fun">🌸 Fun & Rest</option>
+          <option value="hobbies">🎨 Hobbies & Creative</option>
           <option value="health">💪 Health & Gym</option>
           <option value="income">💰 Financial / Work</option>
         </select>
@@ -2031,6 +2046,7 @@
     deen:     { name: 'Praying & Deen',    emoji: '🕌', color: '#3acc98', bg: 'rgba(58,204,152,0.22)', pill: 'cat-deen' },
     family:   { name: 'Family',            emoji: '👨‍👩‍👧', color: '#f5c156', bg: 'rgba(245,193,86,0.22)', pill: 'cat-family' },
     fun:      { name: 'Fun & Rest',        emoji: '🌸', color: '#4dd4a2', bg: 'rgba(77,212,162,0.22)', pill: 'cat-fun' },
+    hobbies:  { name: 'Hobbies & Creative',emoji: '🎨', color: '#f285c0', bg: 'rgba(242,133,192,0.22)', pill: 'cat-hobbies' },
     health:   { name: 'Health & Gym',      emoji: '💪', color: '#ff8e72', bg: 'rgba(255,142,114,0.22)', pill: 'cat-health' },
     income:   { name: 'Financial / Work',  emoji: '💰', color: '#70b5ff', bg: 'rgba(112,181,255,0.22)', pill: 'cat-income' }
   };
@@ -2058,7 +2074,8 @@
     aswan: '🎈 Travel & Joy',
     flight: '✈️ Flight & Abroad',
     deen: '🕌 Deen & Peace',
-    wealth: '💰 Self-Sufficiency'
+    wealth: '💰 Self-Sufficiency',
+    hobbies: '🎨 Hobbies & Glow-Up'
   };
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -2955,7 +2972,7 @@
     document.getElementById('badgeToday').textContent = state.signalsByDay[k].filter(s => !s.done).length;
 
     const workMins = todaySessions.filter(s => ['study','research','income'].includes(s.cat)).reduce((a,b)=>a+b.minutes,0);
-    const lifeMins = todaySessions.filter(s => ['deen','family','fun','health'].includes(s.cat)).reduce((a,b)=>a+b.minutes,0);
+    const lifeMins = todaySessions.filter(s => ['deen','family','fun','hobbies','health'].includes(s.cat)).reduce((a,b)=>a+b.minutes,0);
     if (todayMins === 0) {
       document.getElementById('kpiBalanceMood').textContent = 'Fresh 🌸';
       document.getElementById('kpiBalanceSub').textContent = 'Ready for light focus';
